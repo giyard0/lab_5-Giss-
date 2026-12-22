@@ -1,0 +1,140 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+// СПОСОБ 1: Решение «в лоб» с использованием матрицы доски
+
+// Я проверяю, не бьёт ли новый ферзь в (row, col) уже стоящих ферзей на доске.
+// Так как ферзи расставляются  построчно сверху вниз, проверяютсятолько столбец и диагонали выше.
+static int is_safe_matrix(int **board, int k, int row, int col) {
+    // Я проверяю столбец выше текущей строки
+    for (int i = 0; i < row; i++) {
+        if (board[i][col] == 1) return 0;
+    }
+    // Я проверяю левую верхнюю диагональ
+    for (int i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--) {
+        if (board[i][j] == 1) return 0;
+    }
+    // Я проверяю правую верхнюю диагональ
+    for (int i = row - 1, j = col + 1; i >= 0 && j < k; i--, j++) {
+        if (board[i][j] == 1) return 0;
+    }
+    return 1; // Место свободно
+}
+
+// Я рекурсивно перебираю столбцы для каждой строки и вывожу все решения
+static void backtrack_matrix(int **board, int k, int row, int *count) {
+    if (row == k) {
+        // Я дошёл до последней строки значит, нашёл полную расстановку
+        (*count)++;
+        printf("  [Матрица] Решение %d: ", *count);
+        for (int i = 0; i < k; i++) {
+            for (int j = 0; j < k; j++) {
+                if (board[i][j] == 1) {
+                    printf("%d ", j + 1); // Вывожу номер столбца (с 1)
+                    break;
+                }
+            }
+        }
+        printf("\n");
+        return;
+    }
+
+    for (int col = 0; col < k; col++) {
+        if (is_safe_matrix(board, k, row, col)) {
+            board[row][col] = 1;// Я ставлю ферзя
+            backtrack_matrix(board, k, row + 1, count);
+            board[row][col] = 0;// Я убираю ферзя (шаг назад)
+        }
+    }
+}
+
+// Обёртка для первого способа: я выделяю память под матрицу KxK и запускаю поиск
+void solve_with_matrix(int k) {
+    int **board = (int **)malloc(k * sizeof(int *));
+    for (int i = 0; i < k; i++) {
+        board[i] = (int *)calloc(k, sizeof(int)); // Я заполняю нулями
+    }
+
+    int count = 0;
+    backtrack_matrix(board, k, 0, &count);
+
+    printf(">> Способ 1 (матрица): всего решений для K=%d: %d\n\n", k, count);
+
+    // Я освобождаю память
+    for (int i = 0; i < k; i++) free(board[i]);
+    free(board);
+}
+
+// Я использую три массива флага (stolbcy, right, left) для проверки за O(1)
+// и массив queen для сохранения ответа. Нумерация строк и столбцов  с 1 по k.
+static void backtrack_kostyuk(int stroka, int k,
+                              int *stolbcy, int *right, int *left,
+                              int *queen, int *count) {
+    if (stroka > k) {
+        // Я расставил всех K ферзей  вывожу перестановку queen[1..k]
+        (*count)++;
+        printf("  решение Костюка  %d: ", *count);
+        for (int i = 1; i <= k; i++) {
+            printf("%d ", queen[i]);
+        }
+        printf("\n");
+        return;
+    }
+
+    for (int stolbec = 1; stolbec <= k; stolbec++) {
+        // Я вычисляю индексы диагоналей со сдвигом, чтобы не было отрицательных чисел:
+        // right (stolbec - stroka): диапазон 1-k .. k-1  сдвигаю на (k - 1)
+        // left  (stolbec + stroka): диапазон 2 .. 2k сдвигаю на -2
+        int idx_right = (stolbec - stroka) + (k - 1);
+        int idx_left  = (stolbec + stroka) - 2;
+
+        // Я проверяю, свободны ли столбец и обе диагонали
+        if (stolbcy[stolbec] == 0 && right[idx_right] == 0 && left[idx_left] == 0) {
+            stolbcy[stolbec] = 1;// Занимаю столбец
+            right[idx_right] = 1;// Занимаю правую диагональ
+            left[idx_left] = 1;// Занимаю левую диагональ
+            queen[stroka] = stolbec; // Запоминаю столбец ферзя в этой строке
+
+            backtrack_kostyuk(stroka + 1, k, stolbcy, right, left, queen, count);
+
+            // Я откатываю изменения (backtrack)
+            stolbcy[stolbec] = 0;
+            right[idx_right] = 0;
+            left[idx_left] = 0;
+        }
+    }
+}
+
+// Обёртка для второго способа: я готовлю массивы и запускаю алгоритм Костюка
+void solve_with_kostyuk(int k) {
+    // Размеры массивов согласно слайдам:
+    int *stolbcy = (int *)calloc(k + 1, sizeof(int));// столбцы 1..k
+    int *right   = (int *)calloc(2 * k - 1, sizeof(int));// сдвинутые правые диагонали
+    int *left    = (int *)calloc(2 * k - 1, sizeof(int));// сдвинутые левые диагонали
+    int *queen   = (int *)calloc(k + 1, sizeof(int));// ответ queen[1..k]
+
+    int count = 0;
+    backtrack_kostyuk(1, k, stolbcy, right, left, queen, &count);
+
+    printf(">> Способ 2 (алгоритм Костюка): всего решений для K=%d: %d\n\n", k, count);
+
+    free(stolbcy);
+    free(right);
+    free(left);
+    free(queen);
+}
+int main(void) {
+    int k;
+    printf("vvedite razm doski i kolichestvo ferzei K (4,6 8): ");
+    if (scanf("%d", &k) != 1 || k < 1) {
+        printf("input error!\n");
+        return 1;
+    }
+
+    printf("Запуск для K = %d:\n", k);
+
+    solve_with_matrix(k);
+    solve_with_kostyuk(k);
+
+    return 0;
+}
