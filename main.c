@@ -64,3 +64,62 @@ void solve_with_matrix(int k) {
     for (int i = 0; i < k; i++) free(board[i]);
     free(board);
 }
+
+// Я использую три массива флага (stolbcy, right, left) для проверки за O(1)
+// и массив queen для сохранения ответа. Нумерация строк и столбцов  с 1 по k.
+static void backtrack_kostyuk(int stroka, int k,
+                              int *stolbcy, int *right, int *left,
+                              int *queen, int *count) {
+    if (stroka > k) {
+        // Я расставил всех K ферзей  вывожу перестановку queen[1..k]
+        (*count)++;
+        printf("  [Костюк] Решение %d: ", *count);
+        for (int i = 1; i <= k; i++) {
+            printf("%d ", queen[i]);
+        }
+        printf("\n");
+        return;
+    }
+
+    for (int stolbec = 1; stolbec <= k; stolbec++) {
+        // Я вычисляю индексы диагоналей со сдвигом, чтобы не было отрицательных чисел:
+        // right (stolbec - stroka): диапазон 1-k .. k-1  сдвигаю на (k - 1)
+        // left  (stolbec + stroka): диапазон 2 .. 2k сдвигаю на -2
+        int idx_right = (stolbec - stroka) + (k - 1);
+        int idx_left  = (stolbec + stroka) - 2;
+
+        // Я проверяю, свободны ли столбец и обе диагонали
+        if (stolbcy[stolbec] == 0 && right[idx_right] == 0 && left[idx_left] == 0) {
+            stolbcy[stolbec] = 1;// Занимаю столбец
+            right[idx_right] = 1;// Занимаю правую диагональ
+            left[idx_left] = 1;// Занимаю левую диагональ
+            queen[stroka] = stolbec; // Запоминаю столбец ферзя в этой строке
+
+            backtrack_kostyuk(stroka + 1, k, stolbcy, right, left, queen, count);
+
+            // Я откатываю изменения (backtrack)
+            stolbcy[stolbec] = 0;
+            right[idx_right] = 0;
+            left[idx_left] = 0;
+        }
+    }
+}
+
+// Обёртка для второго способа: я готовлю массивы и запускаю алгоритм Костюка
+void solve_with_kostyuk(int k) {
+    // Размеры массивов согласно слайдам:
+    int *stolbcy = (int *)calloc(k + 1, sizeof(int));// столбцы 1..k
+    int *right   = (int *)calloc(2 * k - 1, sizeof(int));// сдвинутые правые диагонали
+    int *left    = (int *)calloc(2 * k - 1, sizeof(int));// сдвинутые левые диагонали
+    int *queen   = (int *)calloc(k + 1, sizeof(int));// ответ queen[1..k]
+
+    int count = 0;
+    backtrack_kostyuk(1, k, stolbcy, right, left, queen, &count);
+
+    printf(">> Способ 2 (алгоритм Костюка): всего решений для K=%d: %d\n\n", k, count);
+
+    free(stolbcy);
+    free(right);
+    free(left);
+    free(queen);
+}
