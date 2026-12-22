@@ -127,11 +127,11 @@ int main(void) {
     int k;
     printf("vvedite razm doski i kolichestvo ferzei K (4,6 8): ");
     if (scanf("%d", &k) != 1 || k < 1) {
-        printf("Ошибка ввода!\n");
+        printf("input error!\n");
         return 1;
     }
 
-    printf("\n=== ЗАПУСК ДЛЯ K = %d ===\n\n", k);
+    printf("Запуск для K = %d:\n", k);
 
     solve_with_matrix(k);
     solve_with_kostyuk(k);
