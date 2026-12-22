@@ -73,7 +73,7 @@ static void backtrack_kostyuk(int stroka, int k,
     if (stroka > k) {
         // Я расставил всех K ферзей  вывожу перестановку queen[1..k]
         (*count)++;
-        printf("  [Костюк] Решение %d: ", *count);
+        printf("  решение Костюка  %d: ", *count);
         for (int i = 1; i <= k; i++) {
             printf("%d ", queen[i]);
         }
@@ -123,3 +123,17 @@ void solve_with_kostyuk(int k) {
     free(left);
     free(queen);
 }
+int main(void) {
+    int k;
+    printf("vvedite razm doski i kolichestvo ferzei K (4,6 8): ");
+    if (scanf("%d", &k) != 1 || k < 1) {
+        printf("Ошибка ввода!\n");
+        return 1;
+    }
+
+    printf("\n=== ЗАПУСК ДЛЯ K = %d ===\n\n", k);
+
+    solve_with_matrix(k);
+    solve_with_kostyuk(k);
+
+    return 0;
