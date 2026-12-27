@@ -1,13 +1,6 @@
-# Скомпилированные файлы и объекты
-*.exe
-*.o
-*.obj
-*.out
 
-# Папка настроек VS Code
-.vscode/
+*.user
 
-# Временные файлы
-*.log
-*.tmp
-Thumbs.db
+build/Desktop_x86_windows_msys_pe_64bit/debug/
+
+build/Desktop_x86_windows_msys_pe_64bit/
